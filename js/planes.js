@@ -45,68 +45,110 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* CARRUSEL DE PLANES */
 
-  const track = document.querySelector(".plans-carousel-track");
-  const cards = Array.from(document.querySelectorAll(".plans-carousel-track .plan-card"));
-  const prevButton = document.querySelector(".plans-carousel-prev");
-  const nextButton = document.querySelector(".plans-carousel-next");
-  const dotsContainer = document.querySelector(".plans-carousel-dots");
-  const dots = dotsContainer
-    ? Array.from(dotsContainer.querySelectorAll("button"))
-    : [];
+ 
+/* CARRUSEL DE PLANES */
 
-  if (!track || !cards.length || !prevButton || !nextButton) return;
+const carousel = document.querySelector(".plans-carousel");
+const track = document.querySelector(".plans-carousel-track");
+const originalCards = Array.from(
+  document.querySelectorAll(".plans-carousel-track .plan-card")
+);
+const prevButton = document.querySelector(".plans-carousel-prev");
+const nextButton = document.querySelector(".plans-carousel-next");
+const dots = Array.from(
+  document.querySelectorAll(".plans-carousel-dots button")
+);
 
-  let currentIndex = 0;
+if (carousel && track && originalCards.length && prevButton && nextButton) {
 
-  function getVisibleCards() {
-    if (window.innerWidth <= 680) return 1;
-    if (window.innerWidth <= 950) return 2;
-    return 3;
-  }
+  const cloneCount = 2;
+  let currentIndex = cloneCount;
+  let isMoving = false;
 
-  function getMaxIndex() {
-    return Math.max(0, cards.length - getVisibleCards());
-  }
+  // Crear tarjetas clonadas para permitir un recorrido circular.
+  const beforeClones = originalCards.slice(-cloneCount).map(card => {
+    const clone = card.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    return clone;
+  });
 
-  function moveCarousel(index) {
-    const maxIndex = getMaxIndex();
+  const afterClones = originalCards.slice(0, cloneCount).map(card => {
+    const clone = card.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    return clone;
+  });
 
-    currentIndex = Math.max(0, Math.min(index, maxIndex));
+  beforeClones.forEach(clone => track.prepend(clone));
+  afterClones.forEach(clone => track.append(clone));
 
-    const gap = parseFloat(getComputedStyle(track).gap) || 0;
-    const cardWidth = cards[0].getBoundingClientRect().width;
-    const distance = currentIndex * (cardWidth + gap);
+  const allCards = Array.from(track.querySelectorAll(".plan-card"));
 
-    track.style.transform = `translateX(-${distance}px)`;
+  function updateDots() {
+    const activeIndex =
+      (currentIndex - cloneCount + originalCards.length) %
+      originalCards.length;
 
-    prevButton.disabled = currentIndex === 0;
-    nextButton.disabled = currentIndex === maxIndex;
-
-    dots.forEach((dot, i) => {
-      const isActive = i === currentIndex;
-      dot.classList.toggle("is-active", isActive);
-      dot.setAttribute("aria-current", isActive ? "true" : "false");
+    dots.forEach((dot, index) => {
+      const active = index === activeIndex;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-current", active ? "true" : "false");
     });
   }
 
-  nextButton.addEventListener("click", () => {
-    moveCarousel(currentIndex + 1);
-  });
+  function moveCarousel(animate = true) {
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const cardWidth = originalCards[0].getBoundingClientRect().width;
+    const distance = currentIndex * (cardWidth + gap);
 
-  prevButton.addEventListener("click", () => {
-    moveCarousel(currentIndex - 1);
-  });
+    track.style.transition = animate ? "transform .5s ease" : "none";
+    track.style.transform = `translateX(-${distance}px)`;
+
+    updateDots();
+  }
+
+  function nextPlan() {
+    if (isMoving) return;
+    isMoving = true;
+    currentIndex++;
+    moveCarousel();
+  }
+
+  function previousPlan() {
+    if (isMoving) return;
+    isMoving = true;
+    currentIndex--;
+    moveCarousel();
+  }
+
+  nextButton.addEventListener("click", nextPlan);
+  prevButton.addEventListener("click", previousPlan);
 
   dots.forEach((dot, index) => {
     dot.addEventListener("click", () => {
-      moveCarousel(index);
+      if (isMoving) return;
+      currentIndex = cloneCount + index;
+      moveCarousel();
+      isMoving = true;
     });
   });
 
-  window.addEventListener("resize", () => {
-    moveCarousel(currentIndex);
+  track.addEventListener("transitionend", () => {
+    const lastOriginalIndex = cloneCount + originalCards.length - 1;
+
+    if (currentIndex > lastOriginalIndex) {
+      currentIndex = cloneCount;
+      moveCarousel(false);
+    } else if (currentIndex < cloneCount) {
+      currentIndex = lastOriginalIndex;
+      moveCarousel(false);
+    }
+
+    isMoving = false;
   });
 
-  moveCarousel(0);
+  window.addEventListener("resize", () => {
+    moveCarousel(false);
+  });
 
-});
+  moveCarousel(false);
+}
