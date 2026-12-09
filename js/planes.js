@@ -1,10 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  /* =====================================
-     1. LOGO EXPRESS — DESPLEGABLE
-  ===================================== */
-
+  /* LOGO EXPRESS */
   const toggle = document.querySelector(".logo-express-toggle");
   const details = document.querySelector("#logo-express-details");
   const plus = document.querySelector(".logo-express-plus");
@@ -16,84 +13,57 @@ document.addEventListener("DOMContentLoaded", () => {
       toggle.setAttribute("aria-expanded", String(!isOpen));
       details.hidden = isOpen;
       plus.textContent = isOpen ? "+" : "−";
-      plus.style.transform = isOpen
-        ? "rotate(0deg)"
-        : "rotate(180deg)";
+      plus.style.transform = isOpen ? "rotate(0deg)" : "rotate(180deg)";
     });
   }
 
-
-  /* =====================================
-     2. SELECTOR DESCUBRE / COMPARA
-  ===================================== */
-
+  /* SELECTOR DESCUBRE / COMPARA */
   const viewButtons = document.querySelectorAll(".plans-view-button");
   const carouselSection = document.querySelector(".plans-carousel-section");
   const comparison = document.querySelector("#plans-comparison");
 
   if (viewButtons.length && carouselSection && comparison) {
-
     viewButtons.forEach(button => {
       button.addEventListener("click", () => {
-
         const selectedView = button.dataset.view;
 
-        viewButtons.forEach(btn => {
-          btn.classList.remove("is-active");
-        });
-
+        viewButtons.forEach(btn => btn.classList.remove("is-active"));
         button.classList.add("is-active");
 
         if (selectedView === "comparison") {
           carouselSection.style.display = "none";
           comparison.style.display = "block";
-
-          comparison.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-
+          comparison.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           comparison.style.display = "none";
           carouselSection.style.display = "block";
-
-          carouselSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
+          carouselSection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-
       });
     });
   }
 
-
-  /* =====================================
-     3. CARRUSEL DE PLANES
-  ===================================== */
-
+  /* CARRUSEL DE PLANES */
   const track = document.querySelector(".plans-carousel-track");
+  const windowCarousel = document.querySelector(".plans-carousel-window");
   const prevButton = document.querySelector(".plans-carousel-prev");
   const nextButton = document.querySelector(".plans-carousel-next");
+  const dots = Array.from(document.querySelectorAll(".plans-carousel-dots button"));
 
-  const dots = Array.from(
-    document.querySelectorAll(".plans-carousel-dots button")
-  );
+  if (!track || !windowCarousel || !prevButton || !nextButton) return;
 
-  if (!track || !prevButton || !nextButton) return;
+  const cards = Array.from(track.querySelectorAll(".plan-card"));
+  const totalCards = cards.length;
 
-  const originalCards = Array.from(
-    track.querySelectorAll(".plan-card")
-  );
-
-  if (!originalCards.length) return;
+  if (!totalCards) return;
 
   let currentIndex = 0;
-  let cloneCount = 0;
-  let isMoving = false;
+  let isDragging = false;
+  let startX = 0;
+  let currentDelta = 0;
+  let basePosition = 0;
+  let hasDragged = false;
   let resizeTimer;
-
-  /* Número de tarjetas visibles según pantalla */
 
   function getVisibleCards() {
     if (window.innerWidth <= 680) return 1;
@@ -101,187 +71,124 @@ document.addEventListener("DOMContentLoaded", () => {
     return 3;
   }
 
-  /* Crear clones para el recorrido circular */
-
-  function rebuildCarousel() {
-
-    track.querySelectorAll(".plan-card.is-clone").forEach(clone => {
-      clone.remove();
-    });
-
-    cloneCount = Math.min(
-      getVisibleCards(),
-      originalCards.length
-    );
-
-    const beforeClones = originalCards
-      .slice(-cloneCount)
-      .map(card => card.cloneNode(true));
-
-    const afterClones = originalCards
-      .slice(0, cloneCount)
-      .map(card => card.cloneNode(true));
-
-    [...beforeClones, ...afterClones].forEach(clone => {
-      clone.classList.add("is-clone");
-      clone.setAttribute("aria-hidden", "true");
-
-      clone.querySelectorAll("a, button").forEach(element => {
-        element.setAttribute("tabindex", "-1");
-      });
-    });
-
-    beforeClones.forEach(clone => {
-      track.prepend(clone);
-    });
-
-    afterClones.forEach(clone => {
-      track.append(clone);
-    });
-
-    currentIndex = cloneCount;
-    isMoving = false;
-
-    moveCarousel(false);
+  function getMaxPosition() {
+    return Math.max(0, totalCards - getVisibleCards());
   }
 
-  /* Actualizar indicador activo */
+  function getCardStep() {
+    const card = cards[0];
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    return card.getBoundingClientRect().width + gap;
+  }
 
-  function updateDots() {
+  function getPosition() {
+    return Math.min(currentIndex, getMaxPosition()) * getCardStep();
+  }
 
-    const activeIndex =
-      (currentIndex - cloneCount + originalCards.length) %
-      originalCards.length;
+  function updateCarousel(animate = true) {
+    const position = getPosition();
+
+    track.style.transition = animate ? "transform .45s ease" : "none";
+    track.style.transform = `translateX(-${position}px)`;
 
     dots.forEach((dot, index) => {
-
-      const isActive = index === activeIndex;
-
-      dot.classList.toggle("is-active", isActive);
-
-      dot.setAttribute(
-        "aria-current",
-        isActive ? "true" : "false"
-      );
-
+      dot.classList.toggle("is-active", index === currentIndex);
+      dot.setAttribute("aria-current", index === currentIndex ? "true" : "false");
     });
+
+    prevButton.disabled = currentIndex === 0;
+    nextButton.disabled = currentIndex === totalCards - 1;
   }
-
-  /* Calcular posición del carrusel */
-
-  function moveCarousel(animate = true) {
-
-    const firstCard = track.querySelector(".plan-card");
-
-    if (!firstCard) return;
-
-    const gap = parseFloat(
-      getComputedStyle(track).gap
-    ) || 0;
-
-    const cardWidth = firstCard.getBoundingClientRect().width;
-
-    const distance = currentIndex * (cardWidth + gap);
-
-    track.style.transition = animate
-      ? "transform .45s ease"
-      : "none";
-
-    track.style.transform = `translateX(-${distance}px)`;
-
-    updateDots();
-
-  }
-
-  /* Avanzar un plan */
 
   function nextPlan() {
-
-    if (isMoving) return;
-
-    isMoving = true;
+    if (isDragging || currentIndex >= totalCards - 1) return;
     currentIndex++;
-
-    moveCarousel();
+    updateCarousel();
   }
-
-  /* Retroceder un plan */
 
   function previousPlan() {
-
-    if (isMoving) return;
-
-    isMoving = true;
+    if (isDragging || currentIndex <= 0) return;
     currentIndex--;
-
-    moveCarousel();
+    updateCarousel();
   }
-
-  /* Flechas */
 
   nextButton.addEventListener("click", nextPlan);
   prevButton.addEventListener("click", previousPlan);
 
-  /* Indicadores */
-
+  /* INDICADORES */
   dots.forEach((dot, index) => {
-
     dot.addEventListener("click", () => {
-
-      if (isMoving) return;
-
-      const targetIndex = cloneCount + index;
-
-      if (targetIndex === currentIndex) return;
-
-      isMoving = true;
-      currentIndex = targetIndex;
-
-      moveCarousel();
-
+      currentIndex = index;
+      updateCarousel();
     });
-
   });
 
-  /* Finalizar movimiento y gestionar el ciclo */
+  /* ARRASTRAR CON EL MOUSE O EL DEDO */
+  windowCarousel.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("a, button")) return;
 
-  track.addEventListener("transitionend", event => {
+    isDragging = true;
+    hasDragged = false;
+    startX = event.clientX;
+    currentDelta = 0;
+    basePosition = getPosition();
 
-    if (event.propertyName !== "transform") return;
+    track.style.transition = "none";
+    windowCarousel.setPointerCapture(event.pointerId);
+  });
 
-    const lastOriginalIndex =
-      cloneCount + originalCards.length - 1;
+  windowCarousel.addEventListener("pointermove", event => {
+    if (!isDragging) return;
 
-    if (currentIndex > lastOriginalIndex) {
+    currentDelta = event.clientX - startX;
 
-      currentIndex = cloneCount;
-      moveCarousel(false);
-
-    } else if (currentIndex < cloneCount) {
-
-      currentIndex = lastOriginalIndex;
-      moveCarousel(false);
-
+    if (Math.abs(currentDelta) > 5) {
+      hasDragged = true;
     }
 
-    isMoving = false;
+    const maxPosition = getMaxPosition() * getCardStep();
+    const newPosition = Math.max(
+      0,
+      Math.min(maxPosition, basePosition - currentDelta)
+    );
 
+    track.style.transform = `translateX(-${newPosition}px)`;
   });
 
-  /* Recalcular al cambiar el tamaño de pantalla */
+  function finishDrag() {
+    if (!isDragging) return;
 
+    isDragging = false;
+
+    if (Math.abs(currentDelta) > 45) {
+      if (currentDelta < 0) {
+        currentIndex = Math.min(currentIndex + 1, totalCards - 1);
+      } else {
+        currentIndex = Math.max(currentIndex - 1, 0);
+      }
+    }
+
+    updateCarousel();
+  }
+
+  windowCarousel.addEventListener("pointerup", finishDrag);
+  windowCarousel.addEventListener("pointercancel", finishDrag);
+
+  /* Evitar abrir enlaces accidentalmente después de arrastrar */
+  windowCarousel.addEventListener("click", event => {
+    if (hasDragged) {
+      event.preventDefault();
+      event.stopPropagation();
+      hasDragged = false;
+    }
+  }, true);
+
+  /* ACTUALIZAR AL CAMBIAR EL TAMAÑO */
   window.addEventListener("resize", () => {
-
     clearTimeout(resizeTimer);
-
-    resizeTimer = setTimeout(() => {
-      rebuildCarousel();
-    }, 150);
-
+    resizeTimer = setTimeout(() => updateCarousel(false), 150);
   });
 
-  /* Iniciar carrusel */
-
-  rebuildCarousel();
-
+  updateCarousel(false);
 });
