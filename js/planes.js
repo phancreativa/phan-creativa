@@ -85,43 +85,56 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.min(currentIndex, getMaxPosition()) * getCardStep();
   }
 
-  function updateCarousel(animate = true) {
-    const position = getPosition();
+function updateCarousel(animate = true) {
+  const position = getPosition();
+  const maxPosition = getMaxPosition();
 
-    track.style.transition = animate ? "transform .45s ease" : "none";
-    track.style.transform = `translateX(-${position}px)`;
+  track.style.transition = animate ? "transform .45s ease" : "none";
+  track.style.transform = `translateX(-${position}px)`;
 
-    dots.forEach((dot, index) => {
-      dot.classList.toggle("is-active", index === currentIndex);
-      dot.setAttribute("aria-current", index === currentIndex ? "true" : "false");
-    });
+  const activeDot = Math.round(
+    (currentIndex / Math.max(maxPosition, 1)) * (dots.length - 1)
+  );
 
-    prevButton.disabled = currentIndex === 0;
-    nextButton.disabled = currentIndex === totalCards - 1;
-  }
+  dots.forEach((dot, index) => {
+    dot.classList.toggle("is-active", index === activeDot);
+    dot.setAttribute(
+      "aria-current",
+      index === activeDot ? "true" : "false"
+    );
+  });
 
-  function nextPlan() {
-    if (isDragging || currentIndex >= totalCards - 1) return;
-    currentIndex++;
-    updateCarousel();
-  }
+  prevButton.disabled = currentIndex <= 0;
+  nextButton.disabled = currentIndex >= maxPosition;
+}
 
-  function previousPlan() {
-    if (isDragging || currentIndex <= 0) return;
-    currentIndex--;
-    updateCarousel();
-  }
+ function nextPlan() {
+  if (isDragging || currentIndex >= getMaxPosition()) return;
+  currentIndex++;
+  updateCarousel();
+}
+
+function previousPlan() {
+  if (isDragging || currentIndex <= 0) return;
+  currentIndex--;
+  updateCarousel();
+}
 
   nextButton.addEventListener("click", nextPlan);
   prevButton.addEventListener("click", previousPlan);
 
   /* INDICADORES */
-  dots.forEach((dot, index) => {
-    dot.addEventListener("click", () => {
-      currentIndex = index;
-      updateCarousel();
-    });
+dots.forEach((dot, index) => {
+  dot.addEventListener("click", () => {
+    const maxPosition = getMaxPosition();
+
+    currentIndex = Math.round(
+      (index / (dots.length - 1)) * maxPosition
+    );
+
+    updateCarousel();
   });
+});
 
   /* ARRASTRAR CON EL MOUSE O EL DEDO */
   windowCarousel.addEventListener("pointerdown", event => {
@@ -161,14 +174,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     isDragging = false;
 
-    if (Math.abs(currentDelta) > 45) {
-      if (currentDelta < 0) {
-        currentIndex = Math.min(currentIndex + 1, totalCards - 1);
-      } else {
-        currentIndex = Math.max(currentIndex - 1, 0);
-      }
-    }
-
+   if (Math.abs(currentDelta) > 45) {
+  if (currentDelta < 0) {
+    currentIndex = Math.min(currentIndex + 1, getMaxPosition());
+  } else {
+    currentIndex = Math.max(currentIndex - 1, 0);
+  }
+}
     updateCarousel();
   }
 
