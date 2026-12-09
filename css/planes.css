@@ -1076,7 +1076,7 @@
     background .25s ease;
 }
 
-.plans-carousel-dots button:first-child {
+.plans-carousel-dots button.is-active {
   width: 22px;
   border-radius: 999px;
   background: var(--teal);
