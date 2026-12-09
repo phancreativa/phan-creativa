@@ -1,12 +1,12 @@
-document.addEventListener("DOMContentLoaded", function () {
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  // Elementos del formulario
   const form = document.getElementById("contactForm");
   const planSelect = document.getElementById("plan");
   const serviceSelect = document.getElementById("servicio");
 
-  /*
-    Si alguien llega desde planes.html?plan=Semilla,
-    seleccionamos automáticamente ese plan.
-  */
+  // 1. Seleccionar automáticamente el plan elegido
   const params = new URLSearchParams(window.location.search);
   const selectedPlan = params.get("plan");
 
@@ -15,61 +15,51 @@ document.addEventListener("DOMContentLoaded", function () {
       item => item.value.toLowerCase() === selectedPlan.toLowerCase()
     );
 
-if (option) {
-  planSelect.value = option.value;
+    if (option) {
+      planSelect.value = option.value;
 
-  if (serviceSelect) {
-    serviceSelect.value = "Plan de identidad";
-  }
+      if (serviceSelect) {
+        serviceSelect.value = "Plan de identidad";
+      }
 
-  setTimeout(() => {
-    const contactCard = document.querySelector(".contact-form-card");
+      setTimeout(() => {
+        const contactCard = document.querySelector(".contact-form-card");
 
-    if (contactCard) {
-      contactCard.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+        if (contactCard) {
+          contactCard.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      }, 150);
     }
-  }, 150);
-}
-  /*
-    Por ahora el formulario es visual/interactivo.
-    GitHub Pages no procesa formularios por sí solo.
-    Cuando decidamos el servicio de recepción (por ejemplo,
-    Formspree), sustituiremos esta parte sin cambiar el diseño.
-  */
-  if (form) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-
-      const button = form.querySelector(".contact-submit");
-      const original = button.innerHTML;
-
-      button.innerHTML = "¡Gracias! Te contactaré pronto ♡";
-      button.disabled = true;
-
-      setTimeout(function () {
-        button.innerHTML = original;
-        button.disabled = false;
-      }, 3500);
-    });
   }
-});
 
-document.addEventListener("DOMContentLoaded", () => {
+  // 2. Desplazamiento del botón "Trabajemos juntos"
   const contactButton = document.querySelector(".contact-scroll-trigger");
   const contactForm = document.querySelector("#contact-form");
 
-  if (!contactButton || !contactForm) return;
+  if (contactButton && contactForm) {
+    contactButton.addEventListener("click", (event) => {
+      event.preventDefault();
 
-  contactButton.addEventListener("click", (event) => {
-    event.preventDefault();
-
-    contactForm.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+      contactForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     });
-  });
+  }
+
+  // 3. Aviso temporal: el formulario aún no está conectado
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      alert(
+        "¡Gracias por tu interés! El formulario todavía está en configuración. Por el momento, puedes contactarme por WhatsApp."
+      );
+    });
+  }
+
 });
 
