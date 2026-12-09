@@ -1152,3 +1152,29 @@
   }
 
 }
+
+
+/* Interacción del carrusel */
+.plans-carousel-window {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.plans-carousel-window:active {
+  cursor: grabbing;
+}
+
+.plans-carousel-track {
+  user-select: none;
+}
+
+.plans-carousel-track a {
+  -webkit-user-drag: none;
+}
+
+.plans-carousel-arrow:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
