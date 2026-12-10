@@ -203,4 +203,16 @@ dots.forEach((dot, index) => {
   });
 
   updateCarousel(false);
+  /* ANIMACIÓN INICIAL PARA INDICAR QUE HAY MÁS PLANES */
+setTimeout(() => {
+  const initialPosition = getPosition();
+
+  track.style.transition = "transform .65s ease";
+  track.style.transform = `translateX(${initialPosition + 35}px)`;
+
+  setTimeout(() => {
+    track.style.transform = `translateX(-${initialPosition}px)`;
+  }, 650);
+
+}, 500);
 });
