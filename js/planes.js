@@ -215,7 +215,7 @@ dots.forEach((dot, index) => {
         const initialPosition = getPosition();
 
         track.style.transition = "transform .65s ease";
-        track.style.transform = `translateX(-${initialPosition + 35}px)`;
+        track.style.transform = `translateX(-${initialPosition + 65}px)`;
 
         setTimeout(() => {
           updateCarousel(true);
