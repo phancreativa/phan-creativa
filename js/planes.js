@@ -202,6 +202,32 @@ dots.forEach((dot, index) => {
     resizeTimer = setTimeout(() => updateCarousel(false), 150);
   });
 
-  updateCarousel(false);
+    updateCarousel(false);
+
+  /* ANIMACIÓN AL LLEGAR A LA SECCIÓN DE PLANES */
+  let hintPlayed = false;
+
+  const carouselObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !hintPlayed) {
+        hintPlayed = true;
+
+        const initialPosition = getPosition();
+
+        track.style.transition = "transform .65s ease";
+        track.style.transform = `translateX(-${initialPosition + 35}px)`;
+
+        setTimeout(() => {
+          updateCarousel(true);
+        }, 650);
+
+        carouselObserver.disconnect();
+      }
+    });
+  }, {
+    threshold: 0.35
+  });
+
+  carouselObserver.observe(windowCarousel);
 
 });
