@@ -43,6 +43,63 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* SELECTORES DESPLEGABLES PARA COMPARAR PLANES */
+  const comparisonTable = document.querySelector(".comparison-table");
+  const comparisonSelects = Array.from(
+    document.querySelectorAll(".comparison-plan-select")
+  );
+
+  if (comparisonTable && comparisonSelects.length) {
+    const tableRows = Array.from(comparisonTable.querySelectorAll("tr"));
+
+    // La primera columna es "Incluye"; las cinco restantes son los planes.
+    tableRows.forEach(row => {
+      Array.from(row.children).forEach((cell, cellIndex) => {
+        if (cellIndex > 0) {
+          cell.dataset.planIndex = String(cellIndex - 1);
+        }
+      });
+    });
+
+    function updatePlanComparison() {
+      const selectedPlans = comparisonSelects
+        .map(select => select.value)
+        .filter(value => value !== "");
+
+      tableRows.forEach(row => {
+        Array.from(row.children).forEach((cell, cellIndex) => {
+          if (cellIndex === 0) {
+            cell.hidden = false;
+            return;
+          }
+
+          const planIndex = String(cellIndex - 1);
+          cell.hidden = !selectedPlans.includes(planIndex);
+        });
+      });
+
+      comparisonSelects.forEach(select => {
+        const currentValue = select.value;
+
+        Array.from(select.options).forEach(option => {
+          if (option.value === "") {
+            option.disabled = false;
+          } else {
+            option.disabled =
+              selectedPlans.includes(option.value) &&
+              option.value !== currentValue;
+          }
+        });
+      });
+    }
+
+    comparisonSelects.forEach(select => {
+      select.addEventListener("change", updatePlanComparison);
+    });
+
+    updatePlanComparison();
+  }
+
   /* CARRUSEL DE PLANES */
   const track = document.querySelector(".plans-carousel-track");
   const windowCarousel = document.querySelector(".plans-carousel-window");
@@ -85,56 +142,56 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.min(currentIndex, getMaxPosition()) * getCardStep();
   }
 
-function updateCarousel(animate = true) {
-  const position = getPosition();
-  const maxPosition = getMaxPosition();
+  function updateCarousel(animate = true) {
+    const position = getPosition();
+    const maxPosition = getMaxPosition();
 
-  track.style.transition = animate ? "transform .45s ease" : "none";
-  track.style.transform = `translateX(-${position}px)`;
+    track.style.transition = animate ? "transform .45s ease" : "none";
+    track.style.transform = `translateX(-${position}px)`;
 
-  const activeDot = Math.round(
-    (currentIndex / Math.max(maxPosition, 1)) * (dots.length - 1)
-  );
-
-  dots.forEach((dot, index) => {
-    dot.classList.toggle("is-active", index === activeDot);
-    dot.setAttribute(
-      "aria-current",
-      index === activeDot ? "true" : "false"
+    const activeDot = Math.round(
+      (currentIndex / Math.max(maxPosition, 1)) * (dots.length - 1)
     );
-  });
 
-  prevButton.disabled = currentIndex <= 0;
-  nextButton.disabled = currentIndex >= maxPosition;
-}
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("is-active", index === activeDot);
+      dot.setAttribute(
+        "aria-current",
+        index === activeDot ? "true" : "false"
+      );
+    });
 
- function nextPlan() {
-  if (isDragging || currentIndex >= getMaxPosition()) return;
-  currentIndex++;
-  updateCarousel();
-}
+    prevButton.disabled = currentIndex <= 0;
+    nextButton.disabled = currentIndex >= maxPosition;
+  }
 
-function previousPlan() {
-  if (isDragging || currentIndex <= 0) return;
-  currentIndex--;
-  updateCarousel();
-}
+  function nextPlan() {
+    if (isDragging || currentIndex >= getMaxPosition()) return;
+    currentIndex++;
+    updateCarousel();
+  }
+
+  function previousPlan() {
+    if (isDragging || currentIndex <= 0) return;
+    currentIndex--;
+    updateCarousel();
+  }
 
   nextButton.addEventListener("click", nextPlan);
   prevButton.addEventListener("click", previousPlan);
 
   /* INDICADORES */
-dots.forEach((dot, index) => {
-  dot.addEventListener("click", () => {
-    const maxPosition = getMaxPosition();
+  dots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      const maxPosition = getMaxPosition();
 
-    currentIndex = Math.round(
-      (index / (dots.length - 1)) * maxPosition
-    );
+      currentIndex = Math.round(
+        (index / (dots.length - 1)) * maxPosition
+      );
 
-    updateCarousel();
+      updateCarousel();
+    });
   });
-});
 
   /* ARRASTRAR CON EL MOUSE O EL DEDO */
   windowCarousel.addEventListener("pointerdown", event => {
@@ -174,20 +231,21 @@ dots.forEach((dot, index) => {
 
     isDragging = false;
 
-   if (Math.abs(currentDelta) > 45) {
-  if (currentDelta < 0) {
-    currentIndex = Math.min(currentIndex + 1, getMaxPosition());
-  } else {
-    currentIndex = Math.max(currentIndex - 1, 0);
-  }
-}
+    if (Math.abs(currentDelta) > 45) {
+      if (currentDelta < 0) {
+        currentIndex = Math.min(currentIndex + 1, getMaxPosition());
+      } else {
+        currentIndex = Math.max(currentIndex - 1, 0);
+      }
+    }
+
     updateCarousel();
   }
 
   windowCarousel.addEventListener("pointerup", finishDrag);
   windowCarousel.addEventListener("pointercancel", finishDrag);
 
-  /* Evitar abrir enlaces accidentalmente después de arrastrar */
+  /* EVITAR ABRIR ENLACES DESPUÉS DE ARRASTRAR */
   windowCarousel.addEventListener("click", event => {
     if (hasDragged) {
       event.preventDefault();
@@ -202,7 +260,7 @@ dots.forEach((dot, index) => {
     resizeTimer = setTimeout(() => updateCarousel(false), 150);
   });
 
-    updateCarousel(false);
+  updateCarousel(false);
 
   /* ANIMACIÓN AL LLEGAR A LA SECCIÓN DE PLANES */
   let hintPlayed = false;
