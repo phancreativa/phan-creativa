@@ -262,30 +262,80 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateCarousel(false);
 
-  /* ANIMACIÓN AL LLEGAR A LA SECCIÓN DE PLANES */
-  let hintPlayed = false;
 
-  const carouselObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !hintPlayed) {
-        hintPlayed = true;
+  /* NAVEGACIÓN DESDE LAS TARJETAS DE INICIO */
+  const planNames = ["Origen", "Semilla", "Brote", "Florece", "Esencia"];
+  const requestedPlan = new URLSearchParams(window.location.search).get("plan");
+  const requestedIndex = planNames.indexOf(requestedPlan);
 
-        const initialPosition = getPosition();
+  if (requestedIndex !== -1) {
+    // Evita que se ejecute también la animación automática.
+  
 
-        track.style.transition = "transform .65s ease";
-        track.style.transform = `translateX(-${initialPosition + 90}px)`;
+    currentIndex = 0;
+    updateCarousel(false);
 
+    // Lleva al usuario a la sección Descubre los planes.
+    setTimeout(() => {
+      carouselSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      // Recorre el carrusel hasta el plan elegido.
+      setTimeout(() => {
+        currentIndex = Math.min(requestedIndex, getMaxPosition());
+        updateCarousel(true);
+
+        // Al terminar, reproduce la animación de movimiento.
         setTimeout(() => {
-          updateCarousel(true);
-        }, 650);
+          const direction = requestedIndex === 4 ? -90 : 90;
+          const finalPosition = getPosition();
 
-        carouselObserver.disconnect();
-      }
+          track.style.transition = "transform .65s ease";
+          track.style.transform =
+            `translateX(-${finalPosition + direction}px)`;
+
+          setTimeout(() => {
+            updateCarousel(true);
+          }, 650);
+
+        }, 500);
+
+      }, 450);
+
+    }, 150);
+
+  } else {
+    updateCarousel(false);
+
+    /* ANIMACIÓN NORMAL AL LLEGAR A LA SECCIÓN */
+    let hintPlayed = false;
+
+    const carouselObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !hintPlayed) {
+          hintPlayed = true;
+
+          const initialPosition = getPosition();
+
+          track.style.transition = "transform .65s ease";
+          track.style.transform =
+            `translateX(-${initialPosition + 90}px)`;
+
+          setTimeout(() => {
+            updateCarousel(true);
+          }, 650);
+
+          carouselObserver.disconnect();
+        }
+      });
+    }, {
+      threshold: 0.35
     });
-  }, {
-    threshold: 0.35
-  });
 
-  carouselObserver.observe(windowCarousel);
+    carouselObserver.observe(windowCarousel);
+  }
+
 
 });
