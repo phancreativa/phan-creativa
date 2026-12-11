@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Al terminar, reproduce la animación de movimiento.
         setTimeout(() => {
-          const direction = requestedIndex === 4 ? -90 : 90;
+          const direction = requestedIndex >= 2 ? -90 : 90;
           const finalPosition = getPosition();
 
           track.style.transition = "transform .65s ease";
