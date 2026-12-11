@@ -480,18 +480,45 @@
 
   </div>
 
-<div class="plans-carousel-dots" aria-label="Posición del carrusel">
-  <button type="button" aria-label="Primera posición"></button>
-  <button type="button" aria-label="Segunda posición"></button>
-  <button type="button" aria-label="Última posición"></button>
-</div>
+  <div class="plans-carousel-dots" aria-label="Seleccionar plan">
+    <button type="button" aria-label="Ver Origen"></button>
+    <button type="button" aria-label="Ver Semilla"></button>
+    <button type="button" aria-label="Ver Brote"></button>
+    <button type="button" aria-label="Ver Florece"></button>
+    <button type="button" aria-label="Ver Esencia"></button>
+  </div>
 
 </section>  
 
   <!-- COMPARATIVA DE PLANES -->
 <section class="plans-comparison" id="plans-comparison">
 
- 
+  <div class="plans-comparison-heading">
+    <p class="eyebrow">02 · COMPARA LOS PLANES</p>
+
+    <h2>
+      Todo lo que incluye<br>
+      <em>cada opción.</em>
+    </h2>
+
+    <p>
+      Compara de un vistazo las características de cada plan
+      y encuentra la opción que mejor se adapta a tu proyecto.
+    </p>
+  </div>
+
+  <div class="comparison-plan-picker">
+    <p class="comparison-picker-label">ELIGE HASTA 3 PLANES PARA COMPARAR</p>
+    <div class="comparison-plan-buttons" role="group" aria-label="Selecciona hasta tres planes">
+      <button type="button" class="comparison-plan-button" data-plan-index="0" aria-pressed="false"><span>✧</span> Origen</button>
+      <button type="button" class="comparison-plan-button is-selected" data-plan-index="1" aria-pressed="true"><span>✿</span> Semilla</button>
+      <button type="button" class="comparison-plan-button is-selected" data-plan-index="2" aria-pressed="true"><span>❀</span> Brote</button>
+      <button type="button" class="comparison-plan-button" data-plan-index="3" aria-pressed="false"><span>❧</span> Florece</button>
+      <button type="button" class="comparison-plan-button" data-plan-index="4" aria-pressed="false"><span>✧</span> Esencia</button>
+    </div>
+    <p class="comparison-picker-help" aria-live="polite">Puedes seleccionar hasta 3 planes. Elige al menos uno.</p>
+  </div>
+
   <div class="comparison-table-wrap">
 
     <table class="comparison-table">
