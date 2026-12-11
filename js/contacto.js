@@ -294,19 +294,48 @@ document.addEventListener("DOMContentLoaded", () => {
     resizeTimer = setTimeout(() => updateCarousel(false), 150);
   });
 
-  updateCarousel(false);
+  /* NAVEGACIÓN DESDE LAS TARJETAS DE INICIO */
+  const planNames = ["Origen", "Semilla", "Brote", "Florece", "Esencia"];
+  const requestedPlan = new URLSearchParams(window.location.search).get("plan");
+  const requestedIndex = planNames.indexOf(requestedPlan);
 
-  /* ANIMACIÓN INICIAL PARA INDICAR QUE HAY MÁS PLANES */
-  setTimeout(() => {
-    const initialPosition = getPosition();
-
-    track.style.transition = "transform .65s ease";
-    track.style.transform = `translateX(-${initialPosition + 65}px)`;
+  if (requestedIndex !== -1) {
+    currentIndex = Math.min(requestedIndex, getMaxPosition());
+    updateCarousel(false);
 
     setTimeout(() => {
-      updateCarousel(true);
-    }, 650);
+      carouselSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
 
-  }, 500);
+      setTimeout(() => {
+        const direction = requestedIndex >= 2 ? -65 : 65;
+        const finalPosition = getPosition();
+
+        track.style.transition = "transform .65s ease";
+        track.style.transform =
+          `translateX(-${finalPosition + direction}px)`;
+
+        setTimeout(() => {
+          updateCarousel(true);
+        }, 650);
+      }, 450);
+    }, 150);
+
+  } else {
+    /* ANIMACIÓN INICIAL PARA INDICAR QUE HAY MÁS PLANES */
+    setTimeout(() => {
+      const initialPosition = getPosition();
+
+      track.style.transition = "transform .65s ease";
+      track.style.transform = `translateX(-${initialPosition + 65}px)`;
+
+      setTimeout(() => {
+        updateCarousel(true);
+      }, 650);
+
+    }, 500);
+  }
 
 });
